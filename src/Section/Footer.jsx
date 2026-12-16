@@ -139,7 +139,7 @@ const Footer = () => {
     },
     {
       name: "Instagram",
-      url: "https://instagram.com/noel.jsx",
+      url: "https://instagram.com/noelisactive",
       icon: (
         <img
           src={Instagram}
@@ -165,8 +165,8 @@ const Footer = () => {
     { name: "Contact", url: "#contact" },
     {
       name: "Resume",
-      url: "/Eruotor_Noel_Resume.pdf",
-      download: "Noel-Eruotor-Resume.pdf",
+      url: "/Eruotor-Noel-Resume.pdf",
+      download: "Eruotor Avwerute Noel - Resume.pdf",
       external: true,
     },
   ];
