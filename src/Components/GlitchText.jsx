@@ -1,30 +1,21 @@
-import { useRef, useState, useLayoutEffect } from "react";
-import { useGSAP } from "@gsap/react";
+import { useRef, useLayoutEffect } from "react";
 import gsap from "gsap";
 import PropTypes from "prop-types";
 
 const GLYPHS = "!<>-_\\/[]{}—=+*^?#01";
+const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
-const scrambleTo = (el, targetText, { duration = 1, onComplete } = {}) => {
-  const chars = targetText.split("");
-  const state = { progress: 0 };
-
-  gsap.to(state, {
-    progress: 1,
-    duration,
-    ease: "power2.out",
-    onUpdate: () => {
-      const revealCount = Math.floor(state.progress * chars.length);
-      el.textContent = chars
-        .map((char, i) => {
-          if (char === " ") return " ";
-          if (i < revealCount) return char;
-          return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        })
-        .join("");
-    },
-    onComplete,
-  });
+// Builds one frame of scrambled text: revealed characters from the target,
+// random glyphs for the rest, at a given length.
+const scrambleFrame = (target, len, revealCount) => {
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    const ch = target[i];
+    if (ch === " ") out += " ";
+    else if (ch !== undefined && i < revealCount) out += ch;
+    else out += randomGlyph();
+  }
+  return out;
 };
 
 const GlitchText = ({
@@ -36,98 +27,138 @@ const GlitchText = ({
   holdDuration = 2.2,
   scrambleDuration = 0.9,
 }) => {
-  const ref = useRef(null);
-  const measureRef = useRef(null);
+  const wrapRef = useRef(null);
+  const sizerRef = useRef(null);
+  const visualRef = useRef(null);
+  const tweenRef = useRef(null);
   const hasRevealed = useRef(false);
-  const [lockedWidth, setLockedWidth] = useState(null);
 
-  // Measure the widest content this element will ever show, so the
-  // scramble never changes the box's width and jostles surrounding layout.
   useLayoutEffect(() => {
-    if (!measureRef.current) return;
-    const spans = measureRef.current.querySelectorAll("span");
-    let max = 0;
-    spans.forEach((s) => {
-      max = Math.max(max, s.getBoundingClientRect().width);
-    });
-    setLockedWidth(Math.ceil(max));
-  }, [loop, words, text]);
+    const wrap = wrapRef.current;
+    const sizer = sizerRef.current;
+    const visual = visualRef.current;
+    if (!wrap || !sizer || !visual) return;
 
-  useGSAP(() => {
-    const el = ref.current;
-    if (!el) return;
+    let tl = null;
+    let observer = null;
+
+    // Word swap: scramble + slide the box width from old word to new word,
+    // both driven by the same progress value so they stay in sync.
+    const animateSwap = (fromText, toText) => {
+      tweenRef.current?.kill();
+
+      const oldW = wrap.getBoundingClientRect().width;
+      sizer.textContent = toText; // invisible, in-flow: defines the new natural width
+      wrap.style.width = "auto";
+      const newW = wrap.getBoundingClientRect().width;
+      wrap.style.width = `${oldW}px`;
+
+      const fromLen = fromText.length;
+      const toLen = toText.length;
+      const state = { p: 0 };
+
+      tweenRef.current = gsap.to(state, {
+        p: 1,
+        duration: scrambleDuration,
+        ease: "power2.out",
+        onUpdate: () => {
+          const len = Math.round(fromLen + (toLen - fromLen) * state.p);
+          visual.textContent = scrambleFrame(
+            toText,
+            len,
+            Math.floor(state.p * toLen),
+          );
+          wrap.style.width = `${oldW + (newW - oldW) * state.p}px`;
+        },
+        onComplete: () => {
+          visual.textContent = toText;
+          wrap.style.width = "auto"; // back to the word's natural width
+        },
+      });
+    };
+
+    // Reveal on view: fixed length, width never changes
+    const animateReveal = () => {
+      const state = { p: 0 };
+      tweenRef.current = gsap.to(state, {
+        p: 1,
+        duration: scrambleDuration,
+        ease: "power2.out",
+        onUpdate: () => {
+          visual.textContent = scrambleFrame(
+            text,
+            text.length,
+            Math.floor(state.p * text.length),
+          );
+        },
+        onComplete: () => {
+          visual.textContent = text;
+        },
+      });
+    };
 
     if (loop && words?.length > 1) {
-      el.textContent = words[0];
-      const tl = gsap.timeline({ repeat: -1 });
-      words.forEach((_, i) => {
+      sizer.textContent = words[0];
+      visual.textContent = words[0];
+
+      tl = gsap.timeline({ repeat: -1 });
+      words.forEach((word, i) => {
         tl.to(
           {},
           {
             duration: holdDuration,
-            onComplete: () =>
-              scrambleTo(el, words[(i + 1) % words.length], {
-                duration: scrambleDuration,
-              }),
+            onComplete: () => animateSwap(word, words[(i + 1) % words.length]),
           },
         );
       });
-      return () => tl.kill();
+    } else {
+      sizer.textContent = text;
+
+      if (hasRevealed.current) {
+        visual.textContent = text;
+      } else {
+        visual.textContent = scrambleFrame(text, text.length, 0);
+        observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting && !hasRevealed.current) {
+              hasRevealed.current = true;
+              animateReveal();
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.4 },
+        );
+        observer.observe(wrap);
+      }
     }
 
-    el.textContent = text
-      .split("")
-      .map((c) =>
-        c === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
-      )
-      .join("");
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasRevealed.current) {
-          hasRevealed.current = true;
-          scrambleTo(el, text, { duration: scrambleDuration });
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [text, words, loop]);
-
-  const measureWords = loop && words?.length > 0 ? words : [text];
+    return () => {
+      tl?.kill();
+      tweenRef.current?.kill();
+      observer?.disconnect();
+      wrap.style.width = "auto";
+    };
+  }, [text, words, loop, holdDuration, scrambleDuration]);
 
   return (
     <Tag className={className}>
-      {/* Hidden measurer: renders the real content once, off-screen, to lock a stable width */}
       <span
-        ref={measureRef}
+        ref={wrapRef}
         aria-hidden="true"
         style={{
-          position: "absolute",
-          visibility: "hidden",
-          height: 0,
-          overflow: "hidden",
+          display: "inline-grid",
+          justifyItems: "start",
           whiteSpace: "nowrap",
-          pointerEvents: "none",
         }}
       >
-        {measureWords.map((w, i) => (
-          <span key={i} style={{ display: "inline-block" }}>
-            {w}
-          </span>
-        ))}
+        {/* Invisible, in-flow copy of the real word: sets the width in the real font */}
+        <span
+          ref={sizerRef}
+          style={{ gridArea: "1 / 1", visibility: "hidden" }}
+        />
+        {/* The visible scrambling text, stacked on top of it */}
+        <span ref={visualRef} style={{ gridArea: "1 / 1" }} />
       </span>
-      <span
-        ref={ref}
-        aria-hidden="true"
-        style={{
-          display: "inline-block",
-          width: lockedWidth ? `${lockedWidth}px` : "auto",
-          whiteSpace: "nowrap",
-        }}
-      />
       <span className="sr-only">{loop ? words[0] : text}</span>
     </Tag>
   );

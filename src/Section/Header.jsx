@@ -15,7 +15,6 @@ import {
 
 const profileWebp = "/noel.webp";
 const profileJpg = "/noel.jpg";
-const HERO_WORDS = ["frontend developer", "web3 developer"];
 const Header = () => {
   return (
     <section className="w-full min-h-screen relative overflow-hidden" id="home">
@@ -122,6 +121,9 @@ const Header = () => {
 
       <div className="pt-[220px] sm:pt-[150px] lg:pt-[210px] relative z-10">
         <div className="px-6 sm:px-12 lg:px-28">
+          <p className="mb-6 font-sora text-xs uppercase tracking-[0.2em] text-zinc-500 animate-fade-in-up">
+            Frontend Engineer - Financial &amp; Decentralized Applications
+          </p>
           <h1 className="head-text items-center max-w-7xl animate-fade-in-up">
             Noel
             <span className="mx-2 sm:mx-4 items-center">
@@ -132,15 +134,14 @@ const Header = () => {
                   alt="Noel profile"
                   width={48}
                   height={48}
-                  className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full object-cover inline-block border border-zinc-600 
-                             animate-scale-in hover:scale-110 hover:rotate-3 transition-all duration-300 ease-out cursor-pointer"
+                  className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full object-cover inline-block border border-zinc-600 animate-scale-in hover:scale-110 hover:rotate-3 transition-all duration-300 ease-out cursor-pointer"
                   loading="eager"
-                  fetchpriority="high"
+                  fetchPriority="high"
                 />
               </picture>
             </span>
-            is a <GlitchText words={HERO_WORDS} loop className="" /> crafting
-            digital experiences with code + creativity.
+            is a frontend engineer building reliable applications with precise
+            state and clear interfaces.
           </h1>
 
           <div className="mt-6 sm:mt-8 md:mt-12 flex items-start animate-fade-in-up-delay">

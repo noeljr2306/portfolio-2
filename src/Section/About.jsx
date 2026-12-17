@@ -76,11 +76,13 @@ const About = () => {
                   className="grid-headtext"
                 />
                 <p className="grid-subtext">
-                  <br />I am a frontend developer with over three years of
-                  experience and a growing specialization in Web3 Development. I
-                  have optimized my skills in developing web and
-                  blockchain-connected applications. I am also learning and
-                  adapting to new technologies to improve my skill stack.
+                  <br />
+                  I&apos;m a frontend engineer with over three years of
+                  experience building interfaces for systems where state and
+                  money have to be right: escrow flows, stablecoin savings
+                  pools, and calculation-heavy SaaS. I care about explicit state
+                  transitions, precise money handling, and UI that makes complex
+                  systems legible.
                 </p>
               </div>
               <div className="flex mt-5 gap-3 flex-wrap">
@@ -100,12 +102,12 @@ const About = () => {
                     className="orange-text-gradient truncate"
                   />
                 </div>
-                <div className="flex gap-1 border p-2 rounded-lg border-zinc-800 bg-zinc-800 transform hover:scale-105 transition-transform duration-200 min-w-0">
-                  <FiPaperclip className="mt-1 text-blue-500" />
+                <div className="flex gap-1 border border-zinc-800 bg-zinc-800 p-2 rounded-lg transform hover:scale-105 transition-transform duration-200 min-w-0">
+                  <FiLayers className="mt-1 text-purple-400" />
                   <GlitchText
                     as="p"
-                    text="Frontend Developer"
-                    className="blue-text-gradient truncate"
+                    text="Financial & Decentralized Apps"
+                    className="violet-text-gradient"
                   />
                 </div>
                 <div className="flex gap-1 border p-2 rounded-lg border-zinc-800 bg-zinc-800 transform hover:scale-105 transition-transform duration-200 min-w-0">
