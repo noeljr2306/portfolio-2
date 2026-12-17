@@ -40,7 +40,7 @@ const Header = () => {
           </FloatingIcon>
 
           <FloatingIcon
-            className="top-72 left-20"
+            className="top-72 left-10"
             animationDelay="7s"
             style={{ animation: "floatReverse 22s ease-in-out infinite" }}
             glowColor="255,255,255"

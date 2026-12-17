@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Button from "../Components/Button";
 import GlitchText from "../Components/GlitchText";
-import { FiGlobe, FiMapPin, FiPaperclip } from "react-icons/fi";
+import { FiGlobe, FiMapPin, FiLayers } from "react-icons/fi";
 import { FaEthereum } from "react-icons/fa";
 import { workflow } from "../constants";
 import Globe from "react-globe.gl";

@@ -136,6 +136,17 @@ body {
   }
 }
 
+@keyframes hero-line-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes scale-in {
   0% {
     opacity: 0;
@@ -206,6 +217,25 @@ body {
   animation: fade-in-up 0.8s ease-out 0.5s both;
 }
 
+.animate-hero-enter {
+  animation: hero-line-drop 0.45s ease-out both;
+}
+
+.hero-reveal-line {
+  display: block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.hero-reveal-line > span {
+  display: inline-block;
+  color: transparent;
+  background: linear-gradient(to right, #fff, #9ca3af);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hero-line-drop 0.45s ease-out both;
+}
+
 .animate-scale-in {
   animation: scale-in 0.8s ease-out 0.3s both;
 }
@@ -218,6 +248,8 @@ body {
   .animate-pulse-slow,
   .animate-fade-in-up,
   .animate-fade-in-up-delay,
+  .animate-hero-enter,
+  .hero-reveal-line > span,
   .animate-scale-in,
   [style*="animation"] {
     animation: none !important;
